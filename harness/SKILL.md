@@ -36,7 +36,8 @@
    - Khi đã có `vision_shelf_result` (`SLOT_k`), bấm nút chọn vật phẩm vị trí `k` để mở cận cảnh và đọc **mã tem `LC-XY`**. Mã tem vừa đọc chỉ là giả thuyết (`<unverified_hypotheses>`), chưa phải sự thật bền cho tới khi mở khóa thành công.
 3. **Mở ổ khóa & hành động cấm:**
    - CHỈ gọi `set_lock_wheels` KHI đang mở cận cảnh Ổ khóa (thấy các nút `Bánh số ...: tăng` trong `interactive_refs`). Nếu đang ở cận cảnh sách, phải bấm `Cất lại: ...` rồi bấm `Hộp khoá đồng` trước.
-   - Khi đã ở cận cảnh Ổ khóa đồng, ghép mã 3 chữ số = `[chữ số Ngăn thẻ][2 chữ số XY của mã tem]` rồi gọi `{"type": "set_lock_wheels", "code": "<3 chữ số>", "reason": "..."}`; sau khi bánh số khớp đủ 3 số, bấm nút **Mở chốt**.
+   - Khi đã ở cận cảnh Ổ khóa đồng, ghép mã 3 chữ số = `[chữ số Ngăn thẻ][2 chữ số XY của mã tem]` (hoặc theo đúng chỉ dẫn trên Hộp khóa) rồi gọi `{"type": "set_lock_wheels", "code": "<3 chữ số>", "reason": "..."}`; sau khi bánh số khớp đủ 3 số, bấm nút **Mở chốt**.
+   - Nếu mở chốt bị từ chối (`role="alert"`): KHÔNG bấm lại cùng mã đó; kiểm tra lại thứ tự ghép số, hoặc đóng hộp khóa để kiểm tra các vị trí kệ khác chưa xem khớp mô tả ở Tờ dặn.
    - Cấm chọn mù vật phẩm trước khi gọi `visual_triage_shelf`; cấm thử mở chốt nhiều lần bằng mã đoán mò khi chưa biết đủ cả chữ số Ngăn thẻ lẫn mã tem `LC-XY`.
 
 ## [CONTEXT: khi_ap]

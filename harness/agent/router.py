@@ -207,6 +207,8 @@ def select_model(snapshot: Snapshot, ctx: StepContext) -> ModelRoute:
 
     # 3. Nâng bậc khẩn cấp khi thất bại liên tiếp, được yêu cầu nâng bậc, hoặc phát hiện lặp thao tác >= 3 lần
     if failures >= 2 or upgrade_requested or repeat_cnt >= 3:
+        send_recovery_img = bool(needs_vision or context_id == "muc_luc")
+        use_vis = False if send_recovery_img else needs_vision
         if budget_rem >= 0.04:
             return {
                 "model": "gemini-3.8-flash",
@@ -214,8 +216,8 @@ def select_model(snapshot: Snapshot, ctx: StepContext) -> ModelRoute:
                 "max_output_tokens": 900,
                 "temperature": 0.0,
                 "role": "strong",
-                "send_image": False,
-                "use_visual_decision": needs_vision,
+                "send_image": send_recovery_img,
+                "use_visual_decision": use_vis,
                 "context_id": context_id,
                 "subgoal": "gỡ kẹt sau thất bại hoặc lặp thao tác",
                 "reason": f"nâng bậc gemini-3.8-flash (failures={failures}, repeat={repeat_cnt})",
@@ -226,8 +228,8 @@ def select_model(snapshot: Snapshot, ctx: StepContext) -> ModelRoute:
             "max_output_tokens": 600,
             "temperature": 0.0,
             "role": "strong",
-            "send_image": False,
-            "use_visual_decision": needs_vision,
+            "send_image": send_recovery_img,
+            "use_visual_decision": use_vis,
             "context_id": context_id,
             "subgoal": "gỡ kẹt trong ngân sách hẹp",
             "reason": "nâng bậc vừa gemini-3.5-flash-lite để giữ trần ngân sách",
@@ -248,14 +250,15 @@ def select_model(snapshot: Snapshot, ctx: StepContext) -> ModelRoute:
         or repeat_cnt >= 2
     )
     if is_high_risk:
+        send_alert_img = bool(context_id == "muc_luc" and has_alert)
         return {
             "model": "gemini-3.5-flash-lite",
             "reasoning_effort": "low",
             "max_output_tokens": 700,
             "temperature": 0.0,
             "role": "strong",
-            "send_image": False,
-            "use_visual_decision": needs_vision,
+            "send_image": send_alert_img,
+            "use_visual_decision": False if send_alert_img else needs_vision,
             "context_id": context_id,
             "subgoal": "suy luận chính xác ở bước rủi ro cao hoặc nhiều ràng buộc",
             "reason": "có alert/form nhạy cảm/nút trùng tên/quy chế -> dùng gemini-3.5-flash-lite",
