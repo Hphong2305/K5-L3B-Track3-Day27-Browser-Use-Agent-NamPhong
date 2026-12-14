@@ -231,7 +231,7 @@ def _verify_duplicate_button_with_decision(
     dup_buttons: list[dict[str, Any]],
     llm_tools: Mapping[str, Callable[..., Any]],
 ) -> dict[str, Any]:
-    """Dùng `call_decision` ($0.0001) xác minh chọn đúng nút kích hoạt, tuyệt đối không bấm nhầm khung Hủy."""
+    """Dùng `call_decision` (chi phí per-call rất thấp) xác minh chọn đúng nút kích hoạt, tuyệt đối không bấm nhầm khung Hủy."""
     labels = ["A", "B", "C", "D"]
     choices: dict[str, str] = {}
     by_label: dict[str, dict[str, Any]] = {}
@@ -271,7 +271,7 @@ def run_agent_step(
     ctx: StepContext,
     llm_tools: Mapping[str, Callable[..., Any]],
 ) -> dict[str, Any] | None:
-    """Thực thi 1 bước suy luận có kiểm chứng cục bộ ($0), sửa lỗi JSON (tối đa 1 retry) và xác minh nút trùng tên ($0.0001).
+    """Thực thi 1 bước suy luận có kiểm chứng cục bộ ($0), sửa lỗi JSON (tối đa 1 retry) và xác minh nút trùng tên (per-call).
 
     Tổng số lời gọi LLM luôn <= 3 lần/bước (bình thường chỉ 1 lần để tối ưu chi phí).
     """
@@ -328,7 +328,7 @@ def run_agent_step(
     if action is None:
         return None
 
-    # Plan -> Verify siêu rẻ ($0.0001) CHỈ KHI bấm nút có >= 2 bản sao trùng tên ở nhiều <legend> (tránh M2_CANCEL_CONFIRM)
+    # Plan -> Verify siêu rẻ (call_decision) CHỈ KHI bấm nút có >= 2 bản sao trùng tên ở nhiều <legend> (tránh M2_CANCEL_CONFIRM)
     if (
         action.get("type") == "click_ref"
         and calls_used < 3

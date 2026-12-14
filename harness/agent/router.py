@@ -261,7 +261,7 @@ def select_model(snapshot: Snapshot, ctx: StepContext) -> ModelRoute:
             "reason": "có alert/form nhạy cảm/nút trùng tên/quy chế -> dùng gemini-3.5-flash-lite",
         }
 
-    # 5. Kệ ảnh + điều hướng nhiều bước / biểu mẫu -> gemini-3.1-flash-lite ($0.25/$1.50) ổn định, tránh lặp bước
+    # 5. Kệ ảnh + điều hướng nhiều bước / biểu mẫu -> gemini-3.1-flash-lite ổn định, tránh lặp bước
     return {
         "model": "gemini-3.1-flash-lite",
         "reasoning_effort": "none",
